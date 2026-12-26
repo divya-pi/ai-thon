@@ -1,0 +1,21 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The app lives in projects/todo-app. Its stack, layout and API conventions are in
+  .claude/skills/coding-standards/SKILL.md.
+  Each change is one Jira ticket. The change is named after the lower-case ticket key,
+  and its ticket.md holds the ticket text, which is the source of truth.
+
+rules:
+  proposal:
+    - Keep it under 250 words and list what is out of scope
+    - List every assumption, with the reason it is safe
+  specs:
+    - Cover every acceptance criterion with at least one scenario, and name the criterion (AC1) in the scenario title
+    - Quote status codes, field names and error messages exactly as the ticket writes them
+    - Include boundary, invalid-input and combined-rule scenarios
+  design:
+    - Keep it under 300 words. State decisions, the order of validation and any data migration
+  tasks:
+    - Use at most 10 tasks. The developer owns code tasks; do not add tasks for acceptance tests, review, commit or Jira
