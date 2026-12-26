@@ -3,6 +3,7 @@ import { AppError } from '../errors.ts';
 import type { SubtaskRepository, SubtaskRow } from '../subtasks/repository.ts';
 import { parseId } from '../validation.ts';
 import type { Body } from '../validation.ts';
+import type { TodoQuery } from './query.ts';
 import type { TodoRepository, TodoRow } from './repository.ts';
 import { parseNewTodo, parseTodoFields, unknownCategory } from './validation.ts';
 import type { TodoFields } from './validation.ts';
@@ -58,10 +59,16 @@ export function createTodoService({ todos, subtasks, categories, timestamp }: De
       return get(String(todos.insert(fields, timestamp())));
     },
 
-    list() {
-      const byTodo = Map.groupBy(subtasks.listAll(), (subtask) => subtask.todoId);
-      const data = todos.list().map((row) => toTodo(row, byTodo.get(row.id) ?? []));
-      return { data, total: data.length };
+    list(query: TodoQuery) {
+      const { categoryId, page, limit } = query;
+      if (categoryId === null) return { data: [], total: 0, page, limit };
+      const today = timestamp().slice(0, 10);
+      const { rows, total } = todos.list({ ...query, categoryId }, today);
+      const byTodo = Map.groupBy(
+        subtasks.listByTodos(rows.map((row) => row.id)),
+        (subtask) => subtask.todoId,
+      );
+      return { data: rows.map((row) => toTodo(row, byTodo.get(row.id) ?? [])), total, page, limit };
     },
 
     change(rawId: string, body: Body) {

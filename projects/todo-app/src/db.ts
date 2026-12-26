@@ -33,14 +33,26 @@ const migrations = [
   );
   CREATE INDEX subtasks_todo_id ON subtasks (todo_id);
   `,
+  `
+  CREATE INDEX todos_status ON todos (status);
+  CREATE INDEX todos_priority ON todos (priority);
+  CREATE INDEX todos_due_date ON todos (due_date);
+  `,
 ];
 
 export function openDatabase(file: string): DatabaseSync {
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  db.function('lower_case', { deterministic: true }, (text) => lowerCase(String(text)));
   migrate(db);
   return db;
+}
+
+/** Lower-cases every language, unlike SQLite. In SQL it is lower_case(), which must not get NULL. */
+export function lowerCase(text: string): string {
+  // JavaScript writes a Greek sigma differently at the end of a word.
+  return text.toLowerCase().replaceAll('ς', 'σ');
 }
 
 function migrate(db: DatabaseSync): void {

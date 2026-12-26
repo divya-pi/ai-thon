@@ -82,6 +82,15 @@ test('AC1 AC6: the real server answers requests and keeps its data after a resta
   const extraTodo = await post('/todos', { title: 'Extra' });
   const extraSubtask = await post(`/todos/${extraTodo.id}/subtasks`, { title: 'Extra' });
   const extraUrl = `/todos/${extraTodo.id}`;
+
+  // Filters, search, sorting and paging leave out the extra todo.
+  const filtered = await request('GET', '/todos?status=todo&priority=high&search=DEMO&sort=dueDate&order=desc&page=1&limit=10');
+  assert.equal(filtered.status, 200);
+  assert.deepEqual(await filtered.json(), { data: [todo], total: 1, page: 1, limit: 10 });
+  const invalid = await request('GET', '/todos?limit=101');
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(await invalid.json(), { error: 'Invalid limit. Use a number from 1 to 100' });
+
   for (const path of [`${extraUrl}/subtasks/${extraSubtask.subtasks[0]?.id}`, extraUrl, `/categories/${extraCategory.id}`]) {
     assert.equal((await request('DELETE', path)).status, 204);
   }
@@ -94,5 +103,5 @@ test('AC1 AC6: the real server answers requests and keeps its data after a resta
   assert.deepEqual(await categories.json(), { data: [category] });
   const todos = await fetch(`${url}/todos`);
   assert.equal(todos.status, 200);
-  assert.deepEqual(await todos.json(), { data: [todo], total: 1 });
+  assert.deepEqual(await todos.json(), { data: [todo], total: 1, page: 1, limit: 20 });
 });

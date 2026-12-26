@@ -14,7 +14,9 @@ const SELECT = 'SELECT id, todo_id AS todoId, title, done FROM subtasks';
 
 export function createSubtaskRepository(db: DatabaseSync) {
   const insert = db.prepare('INSERT INTO subtasks (todo_id, title, done) VALUES (?, ?, ?)');
-  const listAll = db.prepare(`${SELECT} ORDER BY id`);
+  const listByTodos = db.prepare(
+    `${SELECT} WHERE todo_id IN (SELECT value FROM json_each(?)) ORDER BY id`,
+  );
   const listByTodo = db.prepare(`${SELECT} WHERE todo_id = ? ORDER BY id`);
   const find = db.prepare(`${SELECT} WHERE id = ? AND todo_id = ?`);
   const open = db.prepare('SELECT 1 FROM subtasks WHERE todo_id = ? AND done = 0 LIMIT 1');
@@ -24,7 +26,8 @@ export function createSubtaskRepository(db: DatabaseSync) {
   return {
     insert: (todoId: number, title: string, done: boolean) =>
       void insert.run(todoId, title, Number(done)),
-    listAll: () => listAll.all() as unknown as SubtaskRow[],
+    listByTodos: (todoIds: number[]) =>
+      listByTodos.all(JSON.stringify(todoIds)) as unknown as SubtaskRow[],
     listByTodo: (todoId: number) => listByTodo.all(todoId) as unknown as SubtaskRow[],
     find: (id: number, todoId: number) => find.get(id, todoId) as unknown as SubtaskRow | undefined,
     hasOpen: (todoId: number) => open.get(todoId) !== undefined,

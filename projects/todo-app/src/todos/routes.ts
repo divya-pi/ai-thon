@@ -1,5 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { parseBody } from '../validation.ts';
+import { parseTodoQuery } from './query.ts';
+import type { RawQuery } from './query.ts';
 import type { TodoService } from './service.ts';
 
 interface ById {
@@ -12,7 +14,7 @@ export function registerTodoRoutes(app: FastifyInstance, todos: TodoService): vo
     return todos.create(parseBody(request.body));
   });
 
-  app.get('/todos', async () => todos.list());
+  app.get<{ Querystring: RawQuery }>('/todos', async (request) => todos.list(parseTodoQuery(request.query)));
 
   app.get<ById>('/todos/:id', async (request) => todos.get(request.params.id));
 

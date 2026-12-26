@@ -137,7 +137,7 @@ test('AC5: POST /todos rejects every invalid field value and creates nothing', a
       assertError(result, 400, message, `${field}: ${JSON.stringify(value)}`);
     }
   }
-  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [], total: 0 } });
+  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [], total: 0, page: 1, limit: 20 } });
 });
 
 test('AC5: PATCH /todos/{id} rejects every invalid field value and changes nothing', async () => {
@@ -198,7 +198,7 @@ test('AC5: the first invalid field is reported, in the listed order', async () =
 
 test('AC1: GET /todos lists todos with subtasks in creation order', async () => {
   const { send, create, setTime } = createTestApp();
-  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [], total: 0 } });
+  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [], total: 0, page: 1, limit: 20 } });
   const ids: string[] = [];
   for (const title of ['C', 'A', 'B']) ids.push((await create('/todos', { title })).id);
   const third = await create(`/todos/${ids[2]}/subtasks`, { title: 'Of B' });
@@ -208,7 +208,7 @@ test('AC1: GET /todos lists todos with subtasks in creation order', async () => 
   const first = (await send('PATCH', `/todos/${ids[0]}`, { title: 'Changed' })).body;
   const second = (await send('GET', `/todos/${ids[1]}`)).body;
 
-  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [first, second, third], total: 3 } });
+  assert.deepEqual(await send('GET', '/todos'), { status: 200, body: { data: [first, second, third], total: 3, page: 1, limit: 20 } });
   assert.deepEqual(first.subtasks.map((subtask: { title: string }) => subtask.title), ['First of C', 'Second of C']);
 });
 
@@ -304,7 +304,7 @@ test('AC1: DELETE /todos/{id} deletes the todo and its subtasks', async () => {
   assertError(await send('DELETE', `/todos/${id}`), 404, 'Todo not found');
   assertError(await send('PATCH', subtaskUrl, { done: false }), 404, 'Todo not found');
   assertError(await send('DELETE', subtaskUrl), 404, 'Todo not found');
-  assert.deepEqual((await send('GET', '/todos')).body, { data: [other], total: 1 });
+  assert.deepEqual((await send('GET', '/todos')).body, { data: [other], total: 1, page: 1, limit: 20 });
   // The API cannot show orphaned rows, so count them in the database.
   assert.equal(db.prepare('SELECT count(*) AS n FROM subtasks').get()?.n, 1);
 });

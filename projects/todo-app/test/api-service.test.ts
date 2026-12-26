@@ -43,7 +43,7 @@ test('AC5: every POST and PATCH endpoint rejects a body that is not a JSON objec
       assertError(await send(method, url, body), 400, INVALID_BODY, `${method} ${url} ${body}`);
     }
   }
-  assert.deepEqual((await send('GET', '/todos')).body, { data: [todo], total: 1 });
+  assert.deepEqual((await send('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
   assert.equal((await send('GET', '/categories')).body.data.length, 1);
 });
 
@@ -55,7 +55,7 @@ test('AC5: every POST and PATCH endpoint rejects a body that is too large', asyn
   for (const [method, url] of endpoints) {
     assertError(await send(method, url, tooLarge), 400, INVALID_BODY, `${method} ${url}`);
   }
-  assert.deepEqual((await send('GET', '/todos')).body, { data: [todo], total: 1 });
+  assert.deepEqual((await send('GET', '/todos')).body, { data: [todo], total: 1, page: 1, limit: 20 });
 });
 
 test('AC1: a body of exactly 1 MiB is accepted', async () => {

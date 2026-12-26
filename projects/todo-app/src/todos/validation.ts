@@ -2,8 +2,8 @@ import { AppError } from '../errors.ts';
 import { invalidBody, parseId, parseTitle } from '../validation.ts';
 import type { Body } from '../validation.ts';
 
-const STATUSES = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
-const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'] as const;
+export const STATUSES = ['TODO', 'IN_PROGRESS', 'DONE'] as const;
+export const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH'] as const;
 
 export type Status = (typeof STATUSES)[number];
 export type Priority = (typeof PRIORITIES)[number];
@@ -48,7 +48,7 @@ function parseDescription(value: unknown): string | null {
   return value;
 }
 
-function parseChoice<T extends string>(field: string, allowed: readonly T[], value: unknown): T {
+export function parseChoice<T extends string>(field: string, allowed: readonly T[], value: unknown): T {
   const choice = allowed.find((item) => item === value);
   if (choice === undefined) {
     throw new AppError(400, `Invalid ${field}. Allowed values: ${allowed.join(', ')}`);
